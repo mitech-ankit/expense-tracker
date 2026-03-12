@@ -108,6 +108,21 @@ export default function Dashboard() {
     setFormOpen(true);
   };
 
+  const handleExport = () => {
+    const rows = [
+      ["Date", "Category", "Amount", "Description"],
+      ...expenses.map((e) => [e.date, e.category, e.amount.toFixed(2), e.title]),
+    ];
+    const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "expenses.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleFormSave = (data: Omit<Expense, "id">) => {
     if (editTarget) {
       updateExpense(editTarget.id, data);
@@ -124,16 +139,26 @@ export default function Dashboard() {
         <h1 className="text-xl font-bold text-default-400">
           {now.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
         </h1>
-        <Button
-          className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-medium shadow-lg shadow-violet-500/25"
-          onPress={() => {
-            setEditTarget(null);
-            setFormOpen(true);
-          }}
-          startContent={<span className="text-lg leading-none">+</span>}
-        >
-          Add Expense
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="bordered"
+            className="border-white/10 text-default-400 font-medium"
+            onPress={handleExport}
+            startContent={<span className="text-base leading-none">↓</span>}
+          >
+            Export CSV
+          </Button>
+          <Button
+            className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-medium shadow-lg shadow-violet-500/25"
+            onPress={() => {
+              setEditTarget(null);
+              setFormOpen(true);
+            }}
+            startContent={<span className="text-lg leading-none">+</span>}
+          >
+            Add Expense
+          </Button>
+        </div>
       </div>
 
       {/* Hero Card */}
