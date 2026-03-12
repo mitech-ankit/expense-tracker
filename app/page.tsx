@@ -19,6 +19,7 @@ import {
 } from "@/lib/types";
 import { CategoryPieChart, DailyBarChart } from "@/components/Charts";
 import { ExpenseForm } from "@/components/ExpenseForm";
+import { ExportHub } from "@/components/ExportHub";
 import { getTrend } from "@/lib/utils";
 
 export default function Dashboard() {
@@ -26,6 +27,7 @@ export default function Dashboard() {
     useExpenses();
   const { budgets } = useBudgets();
   const [formOpen, setFormOpen] = useState(false);
+  const [exportHubOpen, setExportHubOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Expense | null>(null);
 
   const now = new Date();
@@ -124,16 +126,26 @@ export default function Dashboard() {
         <h1 className="text-xl font-bold text-default-400">
           {now.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
         </h1>
-        <Button
-          className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-medium shadow-lg shadow-violet-500/25"
-          onPress={() => {
-            setEditTarget(null);
-            setFormOpen(true);
-          }}
-          startContent={<span className="text-lg leading-none">+</span>}
-        >
-          Add Expense
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="bordered"
+            className="border-white/10 text-default-400 font-medium"
+            onPress={() => setExportHubOpen(true)}
+            startContent={<span className="text-base leading-none">↑</span>}
+          >
+            Export Hub
+          </Button>
+          <Button
+            className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-medium shadow-lg shadow-violet-500/25"
+            onPress={() => {
+              setEditTarget(null);
+              setFormOpen(true);
+            }}
+            startContent={<span className="text-lg leading-none">+</span>}
+          >
+            Add Expense
+          </Button>
+        </div>
       </div>
 
       {/* Hero Card */}
@@ -447,6 +459,12 @@ export default function Dashboard() {
         }}
         onSave={handleFormSave}
         expense={editTarget}
+      />
+
+      <ExportHub
+        isOpen={exportHubOpen}
+        onClose={() => setExportHubOpen(false)}
+        expenses={expenses}
       />
     </div>
   );
